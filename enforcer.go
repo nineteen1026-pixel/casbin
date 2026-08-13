@@ -62,6 +62,14 @@ type EnforceContext struct {
 	MType string
 }
 
+// GetCacheKey returns a cache key fragment for the EnforceContext so that
+// requests using different request/policy/effect/matcher types get distinct
+// cache entries. Without this, an EnforceContext falls into the default
+// (non-cacheable) branch of GetCacheKey and the whole call bypasses the cache.
+func (c EnforceContext) GetCacheKey() string {
+	return "ctx:" + c.RType + "|" + c.PType + "|" + c.EType + "|" + c.MType
+}
+
 // NewEnforcer creates an enforcer via file or DB.
 //
 // File:
